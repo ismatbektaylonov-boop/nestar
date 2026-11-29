@@ -5,6 +5,8 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { AppController } from './app.controller.js';
 import { AppResolver } from './app.resolver.js';
 import { AppService } from './app.service.js';
+import { ComponentsModule } from './components/components.module.js';
+import { DatabaseModule } from './database/database.module.js';
 
 @Module({
 	imports: [
@@ -15,6 +17,8 @@ import { AppService } from './app.service.js';
 			uploads: false,
 			autoSchemaFile: true,
 		}),
+		ComponentsModule,
+		DatabaseModule,
 	],
 	controllers: [AppController],
 	providers: [AppService, AppResolver],
