@@ -1,6 +1,6 @@
 import { InternalServerErrorException, UsePipes, ValidationPipe } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { MemberInput } from '../../libs/dto/member/member.input.js';
+import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
 import { MemberService } from './member.service.js';
 
@@ -21,17 +21,17 @@ export class MemberResolver {
 		}
 	}
 
-	// @Mutation(() => Member)
-	// public async login(@Args("input") input: LoginInput): Promise<Member> {
-	//     try {
-	//         console.log("login")
-	//         console.log("LOGININPUT:::", input)
-	//         return this.memberService.login()
-	//     } catch (err) {
-	//         console.log("ERROR signup", err)
-	//         throw new InternalServerErrorException(err)
-	//     }
-	// }
+	@Mutation(() => Member)
+	public async login(@Args('input') input: LoginInput): Promise<Member> {
+		try {
+			console.log('login');
+			console.log('LOGININPUT:::', input);
+			return this.memberService.login(input);
+		} catch (err) {
+			console.log('ERROR login', err);
+			throw new InternalServerErrorException(err);
+		}
+	}
 
 	@Mutation(() => String)
 	public async updateMember(): Promise<String> {

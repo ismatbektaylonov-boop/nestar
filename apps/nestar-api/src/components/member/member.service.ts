@@ -1,12 +1,14 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { MemberInput } from '../../libs/dto/member/member.input.js';
+import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
+import { Message } from '../../libs/enums/common.enum.js';
+import { MemberStatus } from '../../libs/enums/member.enum.js';
 
 @Injectable()
 export class MemberService {
-	constructor(@InjectModel('Member') private readonly memberModel: Model<null>) {}
+	constructor(@InjectModel('Member') private readonly memberModel: Model<Member>) {}
 
 	public async signup(input: MemberInput): Promise<Member> {
 		try {
@@ -20,18 +22,28 @@ export class MemberService {
 		}
 	}
 
-	// public async login(): Promise<Member> {
-	//     try {
+	public async login(input: LoginInput): Promise<Member> {
+		try {
+			const { memberNick, memberPassword } = input;
+			const result = await this.memberModel.findOne({ memberNick: memberNick }).select('+memberPassword').exec();
 
-	//         return "LOGIN PAGE"
+			if (!result || result.memberStatus === MemberStatus.DELETE) {
+				throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
+			} else if (result.memberStatus === MemberStatus.BLOCK) {
+				throw new InternalServerErrorException(Message.BLOCKED_USER);
+			}
+			// BSCRYPT COMPARING PASSWORD
 
-	//     } catch (err) {
+			const isMatch = memberPassword === result.memberPassword;
 
-	//         console.log("ERROR on signup service model", err)
-	//         throw new BadRequestException(err)
-	//     }
+			if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
 
-	// }
+			return result;
+		} catch (err) {
+			console.log('ERROR on login service model', err);
+			throw new BadRequestException(err);
+		}
+	}
 
 	public async updateMember(): Promise<String> {
 		return 'UPDATE MEMBER PAGE';
