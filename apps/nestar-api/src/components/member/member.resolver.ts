@@ -9,15 +9,13 @@ export class MemberResolver {
 
 	@Mutation(() => Member)
 	public async signup(@Args('input') input: MemberInput): Promise<Member> {
-		console.log('signup');
-		console.log('SIGNUP INPUT:', input);
+		console.log('Mutation: signup:', input);
 		return this.memberService.signup(input);
 	}
 
 	@Mutation(() => Member)
 	public async login(@Args('input') input: LoginInput): Promise<Member> {
-		console.log('login');
-		console.log('LOGIN INPUT:', input);
+		console.log('Mutation: login:', input);
 		return this.memberService.login(input);
 	}
 

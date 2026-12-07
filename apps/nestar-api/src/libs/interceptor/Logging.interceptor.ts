@@ -14,15 +14,15 @@ export class LoggingInterceptor implements NestInterceptor {
 		if (requestType === 'http') {
 			// Develop if needed
 		} else if (requestType === 'graphql') {
-			/** (1) Print Request */
+			/* (1) Print Request */
 
 			const gqlContext = GqlExecutionContext.create(context);
 
 			this.logger.log(`${this.stringify(gqlContext.getContext().req.body)}`, `REQUEST`);
 
-			/** (2) Error handling via Graphql */
+			/* (2) Error handling via Graphql */
 
-			/** (3) If no Errors will be sent response */
+			/* (3) If no Errors will be sent response */
 
 			return next.handle().pipe(
 				tap((context) => {
@@ -35,6 +35,6 @@ export class LoggingInterceptor implements NestInterceptor {
 	}
 
 	private stringify(context: ExecutionContext): string {
-		return JSON.stringify(context).slice(0, 80);
+		return JSON.stringify(context).slice(0, 75);
 	}
 }
