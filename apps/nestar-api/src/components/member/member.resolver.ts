@@ -3,8 +3,11 @@ import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { ObjectId } from 'mongoose';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
+import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { MemberService } from './member.service.js';
 
 @Resolver()
@@ -30,6 +33,22 @@ export class MemberResolver {
 		return this.memberService.updateMember();
 	}
 
+	@UseGuards(AuthGuard)
+	@Query(() => String)
+	public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
+		console.log('Query: checkAuth');
+		console.log('memberNick:', memberNick);
+		return `Hi ${memberNick}`;
+	}
+
+	@Roles(MemberType.USER, MemberType.AGENT)
+	@UseGuards(RolesGuard)
+	@Query(() => String)
+	public async checkAuthRoles(@AuthMember() authMember: Member): Promise<string> {
+		console.log('Query: checkAuthRoles');
+		return `Hi ${authMember.memberNick}, you are ${authMember.memberType} (memberId: ${authMember._id})`;
+	}
+
 	@Query(() => String)
 	public async getMember(): Promise<String> {
 		console.log('getMember');
@@ -37,7 +56,8 @@ export class MemberResolver {
 	}
 
 	// ADMIN
-	//Authorization: Admin
+	@Roles(MemberType.ADMIN)
+	@UseGuards(RolesGuard)
 	@Mutation(() => String)
 	public async getAllMembersByAdmin(): Promise<string> {
 		return await this.memberService.getAllMembersByAdmin();
