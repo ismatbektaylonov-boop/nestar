@@ -1,6 +1,10 @@
+import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { ObjectId } from 'mongoose';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
+import { AuthMember } from '../auth/decorators/authMember.decorator.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { MemberService } from './member.service.js';
 
 @Resolver()
@@ -19,9 +23,9 @@ export class MemberResolver {
 		return this.memberService.login(input);
 	}
 
-	// Authenticated
-	@Mutation(() => String)
-	public async updateMember(): Promise<String> {
+	@UseGuards(AuthGuard)
+	@Mutation(() => String) // @ts-ignore
+	public async updateMember(@AuthMember('_id') memberId: ObjectId): Promise<String> {
 		console.log('updateMember');
 		return this.memberService.updateMember();
 	}
