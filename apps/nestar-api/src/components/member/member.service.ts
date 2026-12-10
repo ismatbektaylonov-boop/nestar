@@ -20,7 +20,7 @@ export class MemberService {
 			input.memberPassword = await this.authService.hashPassword(input.memberPassword);
 
 			const result = await this.memberModel.create(input);
-			// AUTHENTICATION TOKENS
+			result.accessToken = await this.authService.createToken(result);
 			return result;
 		} catch (err) {
 			console.log('ERROR on signup service model', err instanceof Error ? err.message : err);
@@ -43,6 +43,7 @@ export class MemberService {
 			const isMatch = await this.authService.comparePasswords(input.memberPassword, result.memberPassword);
 
 			if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+			result.accessToken = await this.authService.createToken(result);
 
 			return result;
 		} catch (err) {

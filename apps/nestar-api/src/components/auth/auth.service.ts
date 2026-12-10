@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import bcrypt from 'bcryptjs';
+import { Member } from '../../libs/dto/member/member.js';
+import { T } from '../../libs/types/common.js';
 
 @Injectable()
 export class AuthService {
+	constructor(private jwtService: JwtService) {}
+
 	public async hashPassword(memberPassword: string): Promise<string> {
 		const salt = await bcrypt.genSalt();
 
@@ -11,5 +16,23 @@ export class AuthService {
 
 	public async comparePasswords(password: string, hashedPassword: string): Promise<boolean> {
 		return await bcrypt.compare(password, hashedPassword);
+	}
+
+	public async createToken(member: Member): Promise<string> {
+		const payload: T = {};
+		// @ts-ignore
+		Object.keys(member['_doc'] ? member['_doc'] : member).map((ele) => {
+			// @ts-ignore
+			payload[`${ele}`] = member[`${ele}`];
+		});
+		delete payload.memberPassword;
+		console.log('payload:', payload);
+
+		return await this.jwtService.signAsync(payload);
+	}
+
+	public async verifyToken(token: string): Promise<Member> {
+		const member = await this.jwtService.verifyAsync(token);
+		return member;
 	}
 }
