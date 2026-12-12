@@ -10,6 +10,7 @@ import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { AuthGuard } from '../auth/guards/auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
+import { WithoutGuard } from '../auth/guards/without.guard.js';
 import { MemberService } from './member.service.js';
 
 @Resolver()
@@ -55,11 +56,12 @@ export class MemberResolver {
 		return await this.memberService.updateMember(memberId, input);
 	}
 
+	@UseGuards(WithoutGuard)
 	@Query(() => Member)
-	public async getMember(@Args('memberId') input: string): Promise<Member> {
+	public async getMember(@Args('memberId') input: string, @AuthMember('_id') memberId: ObjectId): Promise<Member> {
 		console.log('getMember');
 		const targetId = shapeIntoMongoObjectId(input);
-		return this.memberService.getMember(targetId);
+		return this.memberService.getMember(memberId, targetId);
 	}
 
 	// ADMIN
