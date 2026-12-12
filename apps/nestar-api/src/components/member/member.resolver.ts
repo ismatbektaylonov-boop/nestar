@@ -2,8 +2,8 @@ import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import type { ObjectId } from 'mongoose';
 import { shapeIntoMongoObjectId } from '../../libs/config.js';
-import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
-import { Member } from '../../libs/dto/member/member.js';
+import { AgentsInquiry, LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
+import { Member, Members } from '../../libs/dto/member/member.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
@@ -62,6 +62,13 @@ export class MemberResolver {
 		console.log('getMember');
 		const targetId = shapeIntoMongoObjectId(input);
 		return this.memberService.getMember(memberId, targetId);
+	}
+
+	@UseGuards(WithoutGuard)
+	@Query(() => Members)
+	public async getAgents(@Args('input') input: AgentsInquiry, @AuthMember('_id') memberId: ObjectId): Promise<Members> {
+		console.log('Query: getAgents');
+		return await this.memberService.getAgents(memberId, input);
 	}
 
 	// ADMIN
