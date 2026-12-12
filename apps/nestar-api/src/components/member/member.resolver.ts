@@ -1,8 +1,9 @@
 import { UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
-import { ObjectId } from 'mongoose';
+import type { ObjectId } from 'mongoose';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input.js';
 import { Member } from '../../libs/dto/member/member.js';
+import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { MemberType } from '../../libs/enums/member.enum.js';
 import { AuthMember } from '../auth/decorators/authMember.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -27,13 +28,6 @@ export class MemberResolver {
 	}
 
 	@UseGuards(AuthGuard)
-	@Mutation(() => String) // @ts-ignore
-	public async updateMember(@AuthMember('_id') memberId: ObjectId): Promise<String> {
-		console.log('updateMember');
-		return this.memberService.updateMember();
-	}
-
-	@UseGuards(AuthGuard)
 	@Query(() => String)
 	public async checkAuth(@AuthMember('memberNick') memberNick: string): Promise<string> {
 		console.log('Query: checkAuth');
@@ -47,6 +41,17 @@ export class MemberResolver {
 	public async checkAuthRoles(@AuthMember() authMember: Member): Promise<string> {
 		console.log('Query: checkAuthRoles');
 		return `Hi ${authMember.memberNick}, you are ${authMember.memberType} (memberId: ${authMember._id})`;
+	}
+
+	@UseGuards(AuthGuard)
+	@Mutation(() => Member)
+	public async updateMember(
+		@Args('input') input: MemberUpdate,
+		@AuthMember('_id') memberId: ObjectId,
+	): Promise<Member> {
+		console.log('Mutation: updateMember'); // @ts-ignore
+		delete input._id; // @ts-ignore
+		return await this.memberService.updateMember(memberId, input);
 	}
 
 	@Query(() => String)
