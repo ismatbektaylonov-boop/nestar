@@ -18,5 +18,6 @@ import { MemberService } from './member.service.js';
 		ViewModule,
 	],
 	providers: [MemberResolver, MemberService],
+	exports: [MemberService],
 })
 export class MemberModule {}
