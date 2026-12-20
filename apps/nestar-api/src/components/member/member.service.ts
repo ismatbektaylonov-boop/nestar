@@ -1,15 +1,18 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
+import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
 import { Member, Members } from '../../libs/dto/member/member.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { ViewInput } from '../../libs/dto/view/view.input.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
 import { MemberStatus, MemberType } from '../../libs/enums/member.enum.js';
 import { ViewGroup } from '../../libs/enums/view.enum.js';
 import { StatisticModifier, T } from '../../libs/types/common.js';
 import { AuthService } from '../auth/auth.service.js';
+import { LikeService } from '../like/like.service.js';
 import { ViewService } from '../view/view.service.js';
 
 @Injectable()
@@ -18,6 +21,7 @@ export class MemberService {
 		@InjectModel('Member') private readonly memberModel: Model<Member>,
 		private authService: AuthService,
 		private viewService: ViewService,
+		private likeService: LikeService,
 	) {}
 
 	public async signup(input: MemberInput): Promise<Member> {
@@ -119,6 +123,24 @@ export class MemberService {
 		if (!result.length) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
 
 		return result[0];
+	}
+
+	public async likeTargetmember(memberId: ObjectId, likeRefId: ObjectId): Promise<Member> {
+		const target = await this.memberModel.findOne({ _id: likeRefId, memberStatus: MemberStatus.ACTIVE }).exec();
+		if (!target) throw new InternalServerErrorException(Message.NO_DATA_FOUND);
+
+		const input: LikeInput = {
+			memberId: memberId,
+			likeRefId: likeRefId,
+			likeGroup: LikeGroup.MEMBER,
+		};
+
+		//LIKE TOGGLE via Like module
+		const modifier: number = await this.likeService.toggleLike(input);
+		const result = await this.memberStatsEditor({ _id: likeRefId, targetKey: 'memberLikes', modifier: modifier });
+
+		if (!result) throw new InternalServerErrorException(Message.SOMETHING_WENT_WRONG);
+		return result;
 	}
 
 	public async getAllMembersByAdmin(input: MembersInquiry): Promise<Members> {
