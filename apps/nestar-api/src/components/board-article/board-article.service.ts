@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
+import { lookupAuthMemberLiked, lookupMember, shapeIntoMongoObjectId } from '../../libs/config.js';
 import {
 	AllBoardArticlesInquiry,
 	BoardArticleInput,
@@ -128,6 +128,8 @@ export class BoardArticleService {
 							{ $skip: (input.page - 1) * input.limit },
 							{ $limit: input.limit },
 							// meLiked
+							lookupAuthMemberLiked(memberId),
+
 							lookupMember,
 							{ $unwind: '$memberData' },
 						],
