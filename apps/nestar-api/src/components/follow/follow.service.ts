@@ -1,7 +1,12 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { lookupAuthMemberLiked, lookupFollowerData, lookupFollowingData } from '../../libs/config.js';
+import {
+	lookupAuthMemberFollowed,
+	lookupAuthMemberLiked,
+	lookupFollowerData,
+	lookupFollowingData,
+} from '../../libs/config.js';
 import { FollowInquiry } from '../../libs/dto/follow/follow.input.js';
 import { Follower, Followers, Following, Followings } from '../../libs/dto/follow/follow.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
@@ -97,6 +102,8 @@ export class FollowService {
 							lookupAuthMemberLiked(memberId, '$followingId'),
 
 							//meFollowed
+							lookupAuthMemberFollowed({ followerId: memberId, followingId: '$followingId' }),
+
 							lookupFollowingData,
 							{ $unwind: '$followingData' },
 						],
@@ -130,6 +137,8 @@ export class FollowService {
 							lookupAuthMemberLiked(memberId, '$followerId'),
 
 							//meFollowed
+							lookupAuthMemberFollowed({ followerId: memberId, followingId: '$followerId' }),
+
 							lookupFollowerData,
 							{ $unwind: '$followerData' },
 						],
