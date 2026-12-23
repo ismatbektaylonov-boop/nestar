@@ -1,10 +1,10 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, ObjectId } from 'mongoose';
-import { Follower, Following, MeFollowed } from '../../libs/dto/follow/follow.js';
+import { Follower, Following } from '../../libs/dto/follow/follow.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { AgentsInquiry, LoginInput, MemberInput, MembersInquiry } from '../../libs/dto/member/member.input.js';
-import { Member, Members } from '../../libs/dto/member/member.js';
+import { type MeFollowed, Member, Members } from '../../libs/dto/member/member.js';
 import { MemberUpdate } from '../../libs/dto/member/member.update.js';
 import { ViewInput } from '../../libs/dto/view/view.input.js';
 import { Direction, Message } from '../../libs/enums/common.enum.js';
