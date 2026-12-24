@@ -1,9 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, ObjectId } from 'mongoose';
+import { lookupFavorite } from '../../libs/config.js';
 import { LikeInput } from '../../libs/dto/like/like.input.js';
 import { Like, MeLiked } from '../../libs/dto/like/like.js';
+import { OrdinaryInquiry } from '../../libs/dto/property/property.input.js';
+import { Properties } from '../../libs/dto/property/property.js';
 import { Message } from '../../libs/enums/common.enum.js';
+import { LikeGroup } from '../../libs/enums/like.enum.js';
 import { T } from '../../libs/types/common.js';
 
 @Injectable()
@@ -35,5 +39,44 @@ export class LikeService {
 		const { memberId, likeRefId } = input;
 		const result = await this.likeModel.findOne({ memberId: memberId, likeRefId: likeRefId }).exec();
 		return result ? [{ memberId: memberId, likeRefId: likeRefId, myFavorite: true }] : [];
+	}
+
+	public async getFavoriteProperties(memberId: ObjectId, input: OrdinaryInquiry): Promise<Properties> {
+		const { page, limit } = input;
+		const match: T = { likeGroup: LikeGroup.PROPERTY, memberId: memberId };
+
+		const data: T = await this.likeModel
+			.aggregate([
+				{ $match: match },
+				{ $sort: { updatedAt: -1 } },
+				{
+					$lookup: {
+						from: 'properties',
+						localField: 'likeRefId',
+						foreignField: '_id',
+						as: 'favoriteProperty',
+					},
+				},
+				{
+					$unwind: '$favoriteProperty',
+				},
+				{
+					$facet: {
+						list: [
+							{ $skip: (page - 1) * limit },
+							{ $limit: limit },
+							lookupFavorite,
+							{ $unwind: '$favoriteProperty.memberData' },
+						],
+						metaCounter: [{ $count: 'total' }],
+					},
+				},
+			])
+			.exec();
+
+		const result: Properties = { list: [], metaCounter: data[0].metaCounter }; // @ts-ignore
+		result.list = data[0].list.map((ele) => ele.favoriteProperty);
+
+		return result;
 	}
 }
